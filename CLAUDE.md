@@ -145,6 +145,7 @@ Format: `YYYY-MM-DD — decision — reason`
 - 2026-11-05 — ten more languages (user's choice): Indonesian, Vietnamese, Czech, Swedish, Hungarian, Romanian, Greek, Danish, Finnish, Norwegian Bokmål (`nb`, also picked for `no`/`nn` locales), machine-translated; only scripts Roboto draws, so no RTL or shaping scripts (Arabic, Hebrew, Hindi, Thai). Then Spain's co-official Catalan (`ca`, also Valencian), Basque, Galician; Occitan and Asturian left out.
 - 2026-11-09 — Windows releases stay unsigned for now (user's choice), although Smart App Control blocks them; apply to SignPath Foundation (free OSS signing via GitHub Actions: exe, `turbojpeg.dll`, `.msi`) once usage builds up — Azure Trusted Signing and commercial certificates cost money for no gain here.
 - 2026-11-09 — 1.0 declares lightview feature-complete and Windows supported (user's choice); only bug fixes and translations follow, suggestions considered but not promised; roadmaps closed, their open items not planned.
+- 2026-11-15 — debug log ported from soundglass (user's choice): `log` crate + own file writer, `lightview.log` rotated to `.log.1` at 512 KB (~1 MB kept); Info+ from lightview, Warn+ from dependencies, panics; file/folder names blanked, home as `~`; slow frames >50 ms by phase and a watchdog; File → Show Log; docs say it is never sent.
 
 ## Self-Update Rule
 Before finishing your turn:
@@ -152,4 +153,3 @@ Before finishing your turn:
 - If you and the programmer discussed and settled on an architecture or approach (chose a pattern, rejected an alternative, set a constraint), add a one-line entry to **Architecture Decisions**. Log the decision, not the conversation.
 
 Don't ask permission to do this — just do it. Never edit the Principles section. Keep each section under ~30 lines; if a section grows past that, prune the stalest or most redundant entries rather than appending forever.
-- 2026-11-15 — debug log ported from soundglass (user's choice): `log` crate + own file writer, `lightview.log` rotated to `.log.1` at 512 KB (~1 MB kept); Info+ from lightview, Warn+ from dependencies, panics; file/folder names blanked, home as `~`; slow frames >50 ms by phase and a watchdog; File → Show Log; docs say it is never sent.
