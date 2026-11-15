@@ -1036,6 +1036,21 @@ fn closing_the_shortcuts_dialog_stops_recording() {
 }
 
 #[test]
+fn modifier_presses_wait_for_the_key() {
+    let (mut app, _) = app_with_image();
+    app.recording = Some(Action::Crop);
+    let ctx = egui::Context::default();
+    let ctrl_shift = egui::Modifiers { shift: true, ..egui::Modifiers::COMMAND };
+    let press = |key, modifiers| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers };
+    for events in [vec![press(Key::ControlLeft, egui::Modifiers::COMMAND), press(Key::ShiftLeft, ctrl_shift)], vec![press(Key::K, ctrl_shift)]] {
+        let mut output = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| app.record_shortcut(ui.ctx()));
+        output.textures_delta.clear();
+    }
+    assert!(app.recording.is_none() && app.shortcut_error.is_none());
+    assert!(app.settings.shortcuts == [("Crop".to_string(), Some(egui::KeyboardShortcut::new(ctrl_shift, Key::K)))], "{:?}", app.settings.shortcuts);
+}
+
+#[test]
 fn a_taken_shortcut_is_refused_and_named() {
     let (mut app, _) = app_with_image();
     let record = |app: &mut App, key: Key, modifiers: egui::Modifiers| {

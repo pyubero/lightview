@@ -206,13 +206,19 @@ impl App {
         })
     }
 
-    /// Settings' Change: the next key press, with its modifiers, becomes `recording`'s shortcut
+    /// Settings' Change: the next non-modifier key press, with its modifiers, becomes `recording`'s shortcut
     /// unless another action has it; Esc cancels. Nothing else sees the key, so Esc doesn't also
     /// close Settings and Ctrl+R doesn't also rotate.
     pub(super) fn record_shortcut(&mut self, ctx: &egui::Context) {
         let Some(action) = self.recording.clone() else { return };
         let pressed = ctx.input_mut(|i| {
             let pressed = i.events.iter().find_map(|e| match e {
+                // egui 0.37 sends Ctrl, Shift, Alt and Super as keys too: wait for the key they modify.
+                egui::Event::Key { key, pressed: true, .. }
+                    if matches!(key, Key::ShiftLeft | Key::ShiftRight | Key::ControlLeft | Key::ControlRight | Key::AltLeft | Key::AltRight | Key::SuperLeft | Key::SuperRight) =>
+                {
+                    None
+                }
                 egui::Event::Key { key, pressed: true, modifiers, .. } => Some(KeyboardShortcut::new(*modifiers, *key)),
                 _ => None,
             });
