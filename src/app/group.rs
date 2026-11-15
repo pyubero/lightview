@@ -54,6 +54,7 @@ impl Grouping {
             let nearest = dedupe::nearest(&hashes);
             let suggested = dedupe::suggest(&nearest);
             self.failed.sort_by_key(|(i, _)| *i);
+            log::info!("Group Duplicates compared {} images in {} ms, {} failed", self.files.len(), self.started.elapsed().as_millis(), self.failed.len());
             self.review = Some(Review { groups: ((suggested, 2), dedupe::group(&hashes, suggested, 2)), nearest, suggested, threshold: suggested, min_size: 2 });
         }
     }
@@ -219,6 +220,7 @@ impl App {
         let Some(r) = &g.review else { return };
         let groups: Vec<Vec<(PathBuf, Stamp)>> = r.groups.1.iter().map(|group| group.iter().filter_map(|&i| Some((g.files[i].clone(), g.hashed[i]?.1))).collect()).collect();
         let moved = dedupe::move_groups(&groups);
+        moved.created.iter().for_each(|d| crate::logfile::private(d));
         self.forget_moved(&moved.moves);
         let mut status = trf("Images moved: {n} · Folders: {f}", &[("n", &moved.moves.len().to_string()), ("f", &moved.created.len().to_string())]);
         if !moved.skipped.is_empty() || moved.error.is_some() {

@@ -268,7 +268,9 @@ impl App {
 
     /// Shows a short message at the bottom.
     fn set_status(&mut self, text: impl Into<String>) {
-        self.status = Some((text.into(), Instant::now()));
+        let text = text.into();
+        log::info!("status: {text}");
+        self.status = Some((text, Instant::now()));
     }
 
     fn current(&self) -> Option<&PathBuf> {
@@ -406,6 +408,7 @@ impl App {
                 if self.current() != Some(&path) || self.own_stamp == Some(stamp) {
                     return;
                 }
+                log::info!("the file changed on disk; {}", if self.dirty() { "asking about the unsaved edits" } else { "reloading" });
                 if self.dirty() {
                     self.shown.changed_prompt = true;
                 } else {
@@ -451,6 +454,7 @@ impl App {
                 }
             }
             Msg::Saved(path, result, written) => {
+                crate::logfile::private(&path);
                 if let (Ok(()), Some((source, doc))) = (&result, written)
                     && self.current() == Some(&source)
                 {
@@ -573,6 +577,8 @@ impl App {
 
     /// Opens `path` as if passed on the command line.
     fn open(&mut self, path: PathBuf) {
+        crate::logfile::private(&path);
+        log::info!("open .{}", path.extension().unwrap_or_default().to_string_lossy().to_lowercase());
         self.cache.clear();
         self.reset_shown();
         match files::canonicalize(&path) {
@@ -593,6 +599,8 @@ impl App {
     // shortcut: winit 0.30 delivers no drops on Wayland, so this only runs on X11 and Windows; a newer winit would bring it.
     fn open_dropped(&mut self, paths: Vec<PathBuf>) {
         let Some(path) = paths.into_iter().next() else { return };
+        crate::logfile::private(&path);
+        log::info!("dropped {}", if path.is_dir() { "a folder" } else { "a file" });
         let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
         if path.is_dir() {
             let (sort, notify) = (self.settings.sort, self.notify.clone());
@@ -619,6 +627,7 @@ impl App {
     fn navigate(&mut self, delta: isize) {
         let Some(index) = self.index.checked_add_signed(delta).filter(|&i| i < self.files.len()) else { return };
         self.index = index;
+        log::info!("image {} of {}, {}", index + 1, self.files.len(), if self.cache.contains_key(&self.files[index]) { "decoded ahead" } else { "not decoded yet" });
         self.reset_shown();
         self.nav_start = Some(Instant::now());
         self.request_decodes();
@@ -682,7 +691,7 @@ impl App {
         std::thread::spawn(move || {
             let (dest, result) = match save::reserve_copy(&source) {
                 Ok(dest) => {
-                    let result = load::catching_as(crashed(), || save::save(&frame, &doc, &source, &dest, keep_icc));
+                    let result = save_logged(&frame, &doc, &source, &dest, keep_icc);
                     if result.is_err() {
                         let _ = std::fs::remove_file(&dest);
                     }
@@ -705,7 +714,7 @@ impl App {
         // The system dialog asks before replacing an existing file.
         std::thread::spawn(move || {
             if let Some(dest) = dialog.save_file() {
-                let result = load::catching_as(crashed(), || save::save(&frame, &doc, &source, &dest, keep_icc));
+                let result = save_logged(&frame, &doc, &source, &dest, keep_icc);
                 notify.send(Msg::Saved(dest, result, Some((source, doc))));
             }
         });
@@ -733,7 +742,8 @@ impl App {
         let notify = self.notify.clone();
         std::thread::spawn(move || {
             if let Some(dest) = file_dialog.save_file() {
-                let result = load::catching_as(crashed(), || exif_edit::write_copy(&source, &dest, &original, &values, remove_gps));
+                crate::logfile::private(&dest);
+                let result = crate::logfile::timed("EXIF copy", || load::catching_as(crashed(), || exif_edit::write_copy(&source, &dest, &original, &values, remove_gps)));
                 notify.send(Msg::Saved(dest, result, None));
             }
         });
@@ -796,6 +806,7 @@ impl App {
     /// Renames the current image's file. It stays open, with its edits.
     fn rename_current(&mut self, name: &str) -> Result<(), String> {
         let Some(old) = self.current().cloned() else { return Ok(()) };
+        crate::logfile::private(std::path::Path::new(name));
         let new = files::rename(&old, name)?;
         self.files[self.index] = new.clone();
         if let Some(l) = self.cache.remove(&old) {
@@ -935,6 +946,7 @@ impl eframe::App for App {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        crate::lag::frame_start();
         if self.close_next {
             ctx.send_viewport_cmd(ViewportCommand::Close);
         }
@@ -942,9 +954,11 @@ impl eframe::App for App {
             eprintln!("window      {:.1} ms", ms(self.t0));
             self.window_reported = true;
         }
+        crate::lag::phase("messages");
         while let Ok(msg) = self.rx.try_recv() {
             self.handle(msg);
         }
+        crate::lag::phase("shortcuts");
         if let Ok(mut watched) = self.watched.lock() && watched.as_ref() != self.files.get(self.index) {
             *watched = self.files.get(self.index).cloned();
         }
@@ -966,18 +980,22 @@ impl eframe::App for App {
         };
         let (esc, fullscreen) = ctx.input(|i| (i.key_pressed(Key::Escape), i.viewport().fullscreen.unwrap_or(false)));
         let pasted = if typing { None } else { App::read_clipboard(&ctx, &mut actions) };
+        crate::lag::phase("menus");
         if !fullscreen {
             egui::Panel::top("menu").show(ui, |ui| self.menu_bar(ui, &mut actions));
             if self.show_toolbar {
                 self.toolbar(ui, &mut actions);
             }
         }
+        crate::lag::phase("actions");
         self.run_actions(&actions, &ctx, fullscreen);
         if let Some(img) = pasted {
             self.paste_event(&img);
         }
+        crate::lag::phase("keys");
         self.handle_keys(&ctx, typing, esc, fullscreen);
 
+        crate::lag::phase("inspector");
         self.inspector(ui);
         let viewport = ui.available_rect_before_wrap();
         let ppp = ctx.pixels_per_point();
@@ -986,6 +1004,7 @@ impl eframe::App for App {
         let full = self.current().and_then(|p| self.cache.get(p)).cloned();
         let full = full.as_deref();
 
+        crate::lag::phase("image input");
         let (mut hovered_at, mut zoom) = (None, None);
         // Zoom and pan only once the full image is in (the preview has different pixel sizes).
         if let (Some(l), Some(doc)) = (full, &doc) {
@@ -995,7 +1014,9 @@ impl eframe::App for App {
             zoom = Some(crate::view::scale(self.view, doc.size_vec(), viewport, ppp));
             self.animate(&ctx, l, &actions);
         }
+        crate::lag::phase("draw");
         self.draw(ui, full, doc, hovered_at, viewport);
+        crate::lag::phase("dialogs");
         self.show_status(ui, viewport);
         self.dialogs(&ctx, viewport);
 
@@ -1004,7 +1025,15 @@ impl eframe::App for App {
             ctx.send_viewport_cmd(ViewportCommand::Title(title.clone()));
             self.title = title;
         }
+        crate::lag::frame_end();
     }
+}
+
+/// Saves as `save::save` does, catching a panic, and logs it.
+fn save_logged(frame: &Frame, doc: &Doc, source: &std::path::Path, dest: &std::path::Path, keep_icc: bool) -> Result<(), String> {
+    crate::logfile::private(dest);
+    let what = format!("save {}×{} as .{}", frame.w, frame.h, dest.extension().unwrap_or_default().to_string_lossy().to_lowercase());
+    crate::logfile::timed(what, || load::catching_as(crashed(), || save::save(frame, doc, source, dest, keep_icc)))
 }
 
 /// What a background job's thread reports when it panicked, instead of no reply at all.

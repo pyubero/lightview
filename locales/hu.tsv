@@ -424,3 +424,4 @@ Already at its optimal size	Már optimális méretű
 Resized to {w} × {h} px	Átméretezve: {w} × {h} px
 The image changed while {task} ran; run it again	A kép megváltozott, miközben a(z) {task} futott; futtassa újra
 lightview hit an internal error	a lightview belső hibába ütközött
+Show Log	Napló megjelenítése

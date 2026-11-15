@@ -268,6 +268,11 @@ impl App {
                 continue;
             }
             match action {
+                // Not the path: a recent file may never have been opened this run, so `private` doesn't know it.
+                Action::OpenRecent(_) => log::info!("action OpenRecent"),
+                _ => log::info!("action {action:?}"),
+            }
+            match action {
                 Action::Open => self.open_dialog(),
                 Action::SaveAs => self.save_dialog(),
                 Action::SaveCopy => self.save_copy(),
@@ -311,6 +316,11 @@ impl App {
                 }
                 Action::Info => self.show_info = !self.show_info,
                 Action::Settings => self.show_settings = true,
+                Action::ShowLog => {
+                    if let Some(log) = crate::logfile::path() {
+                        crate::platform::show_in_folder(&log);
+                    }
+                }
                 Action::AdjustColor => {
                     if self.shown.adjusting.is_none() {
                         self.shown.adjusting = self.doc();

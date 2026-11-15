@@ -14,7 +14,9 @@ mod i18n;
 mod inspector;
 mod resize_optimally;
 mod jpegxl;
+mod lag;
 mod load;
+mod logfile;
 mod markup;
 mod platform;
 mod raw;
@@ -34,6 +36,9 @@ use std::time::Instant;
 
 fn main() -> eframe::Result {
     let t0 = Instant::now();
+    logfile::init();
+    lag::watch();
+    log::info!("lightview {} on {} {}", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
     let (mut timings, mut bench, mut path) = (false, false, None);
     // `args()` panics on a file name that isn't valid Unicode.
     for arg in std::env::args_os().skip(1) {
@@ -43,6 +48,9 @@ fn main() -> eframe::Result {
             _ => path = Some(arg),
         }
     }
+    if let Some(p) = &path {
+        logfile::private(p.as_ref());
+    }
     let path = path.map(|p| files::canonicalize(p.as_ref()).unwrap_or_else(|e| {
         eprintln!("lightview: {}: {e}", p.display());
         std::process::exit(1);
@@ -50,6 +58,12 @@ fn main() -> eframe::Result {
 
     let mut settings = settings::load();
     i18n::set(*settings.language.get_or_insert_with(i18n::system_language));
+    log::info!(
+        "settings: language {:?}, theme {}, colour management {}, GPU scaling {}, interpolation {:?}, sort {:?}, window {:?}, AI GPU {}",
+        settings.language, settings.theme, settings.color_managed, settings.gpu_scaling, settings.interpolation, settings.sort, settings.window_size, settings.ai.use_gpu
+    );
+    // Off the main thread: loading the libraries would delay the window.
+    std::thread::spawn(|| log::info!("libjpeg-turbo {}, AI runtime {}, CUDA {}, WebGPU {}", turbo::available(), ai::runtime_installed(), ai::gpu_installed(), ai::webgpu_installed()));
 
     // Decoding starts before the window exists so it overlaps OpenGL/eframe setup.
     let (tx, rx) = mpsc::channel();
@@ -80,6 +94,12 @@ fn main() -> eframe::Result {
     };
     eframe::run_native("lightview", options, Box::new(move |cc| {
         let _ = notify.ctx.set(cc.egui_ctx.clone());
+        if let Some(gl) = &cc.gl {
+            use eframe::glow::HasContext;
+            // SAFETY: plain string queries on the context eframe just made current.
+            let (renderer, version) = unsafe { (gl.get_parameter_string(eframe::glow::RENDERER), gl.get_parameter_string(eframe::glow::VERSION)) };
+            log::info!("graphics: {renderer}, OpenGL {version}");
+        }
         Ok(Box::new(app::App::new(cc, t0, timings, bench, rx, loader, notify, settings, path)))
     }))
 }

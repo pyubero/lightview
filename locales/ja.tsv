@@ -424,3 +424,4 @@ Already at its optimal size	すでに最適なサイズです
 Resized to {w} × {h} px	{w} × {h} px にサイズ変更しました
 The image changed while {task} ran; run it again	{task} の実行中に画像が変更されました。もう一度実行してください
 lightview hit an internal error	lightview で内部エラーが発生しました
+Show Log	ログを表示

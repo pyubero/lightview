@@ -424,3 +424,4 @@ Already at its optimal size	Ya tiene su tamaño óptimo
 Resized to {w} × {h} px	Redimensionada a {w} × {h} px
 The image changed while {task} ran; run it again	La imagen cambió mientras se ejecutaba {task}; vuelve a ejecutarlo
 lightview hit an internal error	lightview ha sufrido un error interno
+Show Log	Mostrar el registro

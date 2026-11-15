@@ -11,8 +11,9 @@
 
 A fast, not-so-minimal image viewer for Linux and Windows, written in Rust.
 It opens quickly, moves through a folder without waiting, and keeps your originals safe: edits are
-only ever written to a file when you choose to save. It collects nothing: no telemetry, no account,
-and it never goes online on its own.
+only ever written to a file when you choose to save. It sends nothing: no telemetry, no account,
+and it never goes online on its own. The only record it keeps is a local log for bug reports, which
+never leaves your computer.
 
 ![lightview showing a photo of snowy mountains](screenshots/screenshot-general.jpg)
 
@@ -37,7 +38,8 @@ translations ([Contributing](#contributing)).
 - **Local AI tools.** Remove a background or an object, denoise, upscale, brighten night photos
   and copy text out of an image, all on your own computer and offline. Nothing is installed until
   you ask for it ([AI tools](#ai-tools)).
-- **Private by design.** No telemetry, no account, and it never goes online on its own.
+- **Private by design.** No telemetry, no account, and it never goes online on its own. A local log
+  helps you report bugs; it's never sent anywhere.
 - **Multilingual.** It starts in your system's language, and currently supports twenty-eight, including Chinese, Japanese and Korean.
 - **Accessibility features.** Menus, dialogs and settings can be read by a screen reader such as
   Orca or Narrator. All actions can be assigned their own keyboard shortcut. Adjustable UI font size,
@@ -111,7 +113,9 @@ lightview photo.jpg      # open an image
 
 [`MENUS.md`](docs/MENUS.md) lists every menu item and shortcut.
 
-Settings are saved in `~/.local/share/lightview/app.ron`.
+Settings are saved in `~/.local/share/lightview/app.ron` (Windows: `%APPDATA%\lightview\data\`).
+The log for bug reports, `lightview.log` (the most recent 0.5–1 MB), is next to it: File → Show Log.
+It stays on your computer and is never sent anywhere.
 
 ## AI tools
 

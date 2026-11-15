@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A log for bug reports, `lightview.log` next to the settings (the most recent 0.5–1 MB): images opened (by format and size, never by name), commands, timings, slow or frozen frames, errors and crashes. It stays on your computer and is never sent anywhere; File → Show Log opens its folder.
+
 ## 1.0.0 (2026-11-09)
 
 - lightview is complete: every main feature it was meant to have is implemented and tested. No new features are planned; future releases fix bugs and correct or add translations.

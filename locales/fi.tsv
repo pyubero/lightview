@@ -424,3 +424,4 @@ Already at its optimal size	On jo optimaalisen kokoinen
 Resized to {w} × {h} px	Koko muutettu: {w} × {h} px
 The image changed while {task} ran; run it again	Kuva muuttui, kun {task} oli käynnissä; aja uudelleen
 lightview hit an internal error	lightview kohtasi sisäisen virheen
+Show Log	Näytä loki

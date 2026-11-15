@@ -424,3 +424,4 @@ Already at its optimal size	Đã ở kích thước tối ưu
 Resized to {w} × {h} px	Đã đổi kích thước thành {w} × {h} px
 The image changed while {task} ran; run it again	Ảnh đã thay đổi khi {task} chạy; hãy chạy lại
 lightview hit an internal error	lightview gặp lỗi nội bộ
+Show Log	Hiện nhật ký

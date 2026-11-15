@@ -2,6 +2,7 @@ use super::{App, crashed};
 use crate::edit::{self, Doc};
 use crate::i18n::{tr, trf};
 use crate::load::{Msg, catching_as};
+use crate::logfile;
 use crate::markup::Selection;
 use eframe::egui::{self, Pos2, Rect, TextureHandle, Vec2};
 use std::sync::Arc;
@@ -49,6 +50,7 @@ pub(super) struct Compare {
 }
 
 /// What a background-removal run does with the background.
+#[derive(Debug)]
 pub(super) enum Cut {
     /// Removes it, and crops to the subject when true.
     Remove(bool),
@@ -56,6 +58,13 @@ pub(super) enum Cut {
     Blur,
     /// Fills it with the background colour.
     Replace,
+}
+
+/// Runs an AI job as `catching_as` does, and logs it with the device it ran on.
+fn ai_job<T>(what: String, f: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
+    let result = logfile::timed(what, || catching_as(crashed(), f));
+    log::info!("AI ran on the {}{}", if crate::ai::on_gpu() { "GPU" } else { "CPU" }, crate::ai::gpu_error().map_or(String::new(), |e| format!(" (GPU: {e})")));
+    result
 }
 
 impl App {
@@ -68,7 +77,8 @@ impl App {
         self.set_status(trf("Running {file}…", &[("file", &file)]));
         let notify = self.notify.clone();
         std::thread::spawn(move || {
-            let result = catching_as(crashed(), || edit::render(&l.frames[0], &doc).and_then(|img| {
+            let what = format!("{task:?} {cut:?} with {file} on {}×{}", l.frames[0].w, l.frames[0].h);
+            let result = ai_job(what, || edit::render(&l.frames[0], &doc).and_then(|img| {
                 let img = img.into_rgba8();
                 let pre = match preset {
                     Some(p) => p,
@@ -107,7 +117,8 @@ impl App {
         self.set_status(if qr { tr("Reading QR codes…") } else { tr("Recognizing text…") });
         let notify = self.notify.clone();
         std::thread::spawn(move || {
-            let result = catching_as(crashed(), || edit::render(&l.frames[0], &doc).and_then(|img| {
+            let what = format!("{} with {} on {:?}", if qr { "Read QR Code" } else { "Recognize Text" }, file.clone().flatten().unwrap_or_default(), region.map_or([l.frames[0].w as f32, l.frames[0].h as f32], |r| [r.width(), r.height()]));
+            let result = ai_job(what, || edit::render(&l.frames[0], &doc).and_then(|img| {
                 let mut img = img.into_rgba8();
                 if let Some(r) = region {
                     img = image::imageops::crop_imm(&img, r.min.x as u32, r.min.y as u32, r.width() as u32, r.height() as u32).to_image();
@@ -131,7 +142,8 @@ impl App {
         self.set_status(tr("Selecting the object…"));
         let notify = self.notify.clone();
         std::thread::spawn(move || {
-            let result = catching_as(crashed(), || edit::render(&l.frames[0], &doc).and_then(|img| crate::ai::select(&file, &img.into_rgba8(), rect)));
+            let what = format!("{task:?} with {file}, box {:.0}×{:.0}", rect.width(), rect.height());
+            let result = ai_job(what, || edit::render(&l.frames[0], &doc).and_then(|img| crate::ai::select(&file, &img.into_rgba8(), rect)));
             notify.send(Msg::Selected(path, rect, result));
         });
     }
@@ -161,7 +173,8 @@ impl App {
         let notify = self.notify.clone();
         std::thread::spawn(move || {
             let started = Instant::now();
-            let result = catching_as(crashed(), || edit::render(&l.frames[0], &doc).and_then(|img| {
+            let what = format!("{task:?} with {file} on {:.0}×{:.0}{}", region.width(), region.height(), if whole { "" } else { " (preview)" });
+            let result = ai_job(what, || edit::render(&l.frames[0], &doc).and_then(|img| {
                 let img = img.into_rgba8();
                 let part = image::imageops::crop_imm(&img, region.min.x as u32, region.min.y as u32, region.width() as u32, region.height() as u32).to_image();
                 let progress = |p: f32| notify.send(Msg::Progress(id, p));
@@ -191,7 +204,7 @@ impl App {
         let notify = self.notify.clone();
         std::thread::spawn(move || {
             let (w, h) = (region.width() as u32, region.height() as u32);
-            let result = catching_as(crashed(), || edit::render(&l.frames[0], &doc).and_then(|img| {
+            let result = ai_job(format!("{task:?} with {file} on {w}×{h}"), || edit::render(&l.frames[0], &doc).and_then(|img| {
                 let img = img.into_rgba8();
                 let hole = crate::markup::polygon_mask(&sel.outline(), None, region.min, 1.0, w, h).and_then(|m| image::GrayImage::from_raw(w, h, m.data().to_vec())).ok_or(tr("the selection is empty"))?;
                 Ok((crate::ai::inpaint(&file, &img, region, &hole, &cancel)?, 0.0))

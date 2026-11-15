@@ -424,3 +424,4 @@ Already at its optimal size	Heeft al het optimale formaat
 Resized to {w} × {h} px	Formaat gewijzigd naar {w} × {h} px
 The image changed while {task} ran; run it again	De afbeelding is gewijzigd terwijl {task} liep; voer het opnieuw uit
 lightview hit an internal error	lightview stuitte op een interne fout
+Show Log	Logboek tonen

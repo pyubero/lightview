@@ -424,3 +424,4 @@ Already at its optimal size	已是最佳尺寸
 Resized to {w} × {h} px	已调整为 {w} × {h} px
 The image changed while {task} ran; run it again	运行 {task} 时图像已更改，请重新运行
 lightview hit an internal error	lightview 发生内部错误
+Show Log	显示日志

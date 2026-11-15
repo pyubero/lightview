@@ -21,6 +21,8 @@ when" says otherwise. `▸` marks a submenu.
 | Show in File Manager | | an image is open | Opens the file manager with the file highlighted, or just its folder if the desktop can't highlight. |
 | Rename… | F2 | an image is open, no AI job running | Asks for the new file name, with the extension left unselected. Never replaces a file; edits stay. |
 | Delete Image… | Delete | an image is open | Asks first (Enter accepts), then moves the file to the Trash. Ctrl+Z restores it. |
+| — | | | |
+| Show Log | | always | Opens the file manager at `lightview.log`, the log kept on your computer to attach to a bug report. It is never sent anywhere ([`FEATURES.md`](FEATURES.md#privacy)). |
 
 ## Edit
 | Item | Shortcut | Enabled when | Does |

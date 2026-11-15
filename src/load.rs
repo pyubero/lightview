@@ -14,7 +14,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering as AtomicOrdering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock, mpsc};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 pub const EXTENSIONS: [&str; 33] = [
     "jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff", "svg", "ico", "qoi", "tga", "pnm", "pbm", "pgm", "ppm", "pam", "dds", "hdr", "exr", "jxl", "heic", "heif", "hif", "avif", "cr2", "cr3", "nef", "arw", "dng", "raf", "orf", "rw2",
@@ -137,9 +137,26 @@ impl Loader {
                 };
                 let target = *target.lock().unwrap();
                 let managed = color_managed.load(AtomicOrdering::Relaxed);
-                let msg = match catching(|| load(&path, target, managed, false, |frame| notify.send(Msg::Preview(path.clone(), frame)))) {
-                    Ok(loaded) => Msg::Full(path.clone(), loaded),
-                    Err(e) => Msg::Error(path.clone(), e),
+                let (t0, ext) = (Instant::now(), path.extension().unwrap_or_default().to_string_lossy().to_lowercase());
+                let preview = |frame: Frame| {
+                    log::info!("preview .{ext} {}×{} in {} ms", frame.w, frame.h, t0.elapsed().as_millis());
+                    notify.send(Msg::Preview(path.clone(), frame));
+                };
+                let msg = match catching(|| load(&path, target, managed, false, preview)) {
+                    Ok(loaded) => {
+                        if let Some(f) = loaded.frames.first() {
+                            log::info!(
+                            "decoded .{ext} {}×{}{}, {} frames, {}, in {} ms (target {}×{}, colour management {managed}){}",
+                            f.w, f.h, if f.alpha { " with alpha" } else { "" }, loaded.frames.len(), crate::app::format_size(loaded.file_size),
+                            t0.elapsed().as_millis(), target[0], target[1], crate::lag::memory()
+                            );
+                        }
+                        Msg::Full(path.clone(), loaded)
+                    }
+                    Err(e) => {
+                        log::warn!("couldn't decode .{ext} after {} ms: {e}", t0.elapsed().as_millis());
+                        Msg::Error(path.clone(), e)
+                    }
                 };
                 queue.0.lock().unwrap().busy.remove(&path);
                 notify.send(msg);

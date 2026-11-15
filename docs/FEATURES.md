@@ -169,6 +169,33 @@ management, default window size, sort order, keyboard shortcuts, and whether lig
 default image viewer. The version and a link to check for updates are at the bottom; lightview
 never checks on its own.
 
+Settings are saved in `~/.local/share/lightview/app.ron` (Windows: `%APPDATA%\lightview\data\`).
+
+## Log
+
+A log for bug reports is kept next to the settings in `lightview.log`, so a problem that can't be
+reproduced still leaves a trace. It stays on your computer and is never sent anywhere
+([Privacy](#privacy)). It's rotated to `lightview.log.1` at 512 KB, so the two hold the most recent
+0.5–1 MB. File → Show Log opens its folder. It records:
+
+- the start: version, system, settings (language, theme, colour management, scaling, sort order,
+  window size), whether libjpeg-turbo, the AI runtime and GPU support are installed, and the
+  graphics card;
+- each image decoded, described by its properties, never its name or folder: extension, size in
+  pixels, alpha, frames, file size, how long the preview and the full image took, and the memory in
+  use after; files that fail to decode, with the reason;
+- each image you move to, and whether it was decoded ahead;
+- each menu command and shortcut (zoom, rotate, crop, undo…), and every message shown at the bottom
+  of the window;
+- how long saves, EXIF copies, AI tools (with the model, the size worked on and whether it ran on
+  the GPU or the CPU) and Group Duplicates took;
+- lag: any frame over 50 ms with the parts of the window that took the time; a frame that hasn't
+  ended after 1 s, while it's stuck (at 1, 2, 4… s);
+- errors, crashes and warnings from the libraries.
+
+File and folder names never reach the log: where a message or error would show one, it reads
+`<file>` or `<folder>`, and your home folder reads `~`.
+
 ## Themes
 
 Edit → Settings → Theme changes the colours and shapes of menus, panels, dialogs and buttons, and of
@@ -227,9 +254,16 @@ Unknown elements and attributes are ignored.
 
 ## Privacy
 
-No telemetry, no data collection, no account and no background update checks. lightview only
+No telemetry, no account and no background update checks: lightview sends nothing. It only
 connects to the internet when you ask it to download something, and your images stay on your
 computer.
+
+lightview keeps a log on your computer, `lightview.log` (File → Show Log), only to help you report
+bugs. It is never sent anywhere: nothing in lightview uploads or attaches it, and nobody sees it
+unless you share it yourself. It records what you did and when, and describes the images you opened
+by their properties (format, size…), never by their names or folders ([what it records](#log)).
+It's plain text, so you can read it before you attach it to a bug report, and delete it at any time;
+lightview starts a new one.
 
 ## Supported formats
 

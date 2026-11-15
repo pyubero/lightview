@@ -424,3 +424,4 @@ Already at its optimal size	Уже має оптимальний розмір
 Resized to {w} × {h} px	Розмір змінено на {w} × {h} px
 The image changed while {task} ran; run it again	Зображення змінилося під час виконання «{task}»; запустіть ще раз
 lightview hit an internal error	у lightview сталася внутрішня помилка
+Show Log	Показати журнал

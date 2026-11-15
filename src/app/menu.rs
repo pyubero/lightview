@@ -12,6 +12,7 @@ pub(super) enum Action {
     CopyPath,
     CopyFile,
     ShowInFolder,
+    ShowLog,
     Rename,
     OpenRecent(PathBuf),
     Close,
@@ -137,6 +138,7 @@ pub(super) fn bindable_menus() -> [(&'static str, Vec<(Action, &'static str)>); 
         (Action::ShowInFolder, tr_key("Show in File Manager")),
         (Action::Rename, tr_key("Rename…")),
         (Action::DeleteImage, tr_key("Delete Image…")),
+        (Action::ShowLog, tr_key("Show Log")),
     ];
     let edit = vec![
         (Action::Undo, tr_key("Undo")),
@@ -251,7 +253,7 @@ impl App {
         let idle = self.restoring.is_none();
         let ready = |task| has_image && idle && crate::ai::runtime_installed() && crate::ai::choose(self.settings.ai.choice(task), task, &crate::ai::installed()).is_some();
         match action {
-            Action::Open | Action::OpenRecent(_) | Action::Close | Action::Settings | Action::Fullscreen | Action::AiModels | Action::DownloadRuntime | Action::Describe => true,
+            Action::Open | Action::OpenRecent(_) | Action::Close | Action::Settings | Action::ShowLog | Action::Fullscreen | Action::AiModels | Action::DownloadRuntime | Action::Describe => true,
             Action::SaveCopy => self.can_save_copy(),
             Action::SaveAs => can_save,
             Action::CopyPath | Action::CopyFile | Action::ShowInFolder | Action::DeleteImage => self.current().is_some(),
@@ -346,6 +348,8 @@ impl App {
                 if ui.add_enabled(self.enabled(&Action::DeleteImage), delete).clicked() {
                     actions.push(Action::DeleteImage);
                 }
+                ui.separator();
+                item(ui, Action::ShowLog, actions);
             });
             ui.menu_button(tr("Edit"), |ui| {
                 item(ui, Action::Undo, actions);

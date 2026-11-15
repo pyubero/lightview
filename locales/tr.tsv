@@ -424,3 +424,4 @@ Already at its optimal size	Zaten en uygun boyutta
 Resized to {w} × {h} px	{w} × {h} px olarak yeniden boyutlandırıldı
 The image changed while {task} ran; run it again	{task} çalışırken görüntü değişti; yeniden çalıştırın
 lightview hit an internal error	lightview dahili bir hatayla karşılaştı
+Show Log	Günlüğü Göster
