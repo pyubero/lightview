@@ -18,6 +18,7 @@
 *(Project-specific facts Claude has learned go here — commands, gotchas, conventions. Keep entries short, one line each.)*
 
 - Scope and targets live in `docs/PROJECT_BRIEF.md`; read it first.
+- Commits: never add a `Co-Authored-By: Claude` line or any other Claude attribution to commit messages or PRs.
 - User docs: the README shows only Main features (plus install and the AI tools section); every user-facing feature and the formats table live in `docs/FEATURES.md`, so add new features there; `docs/MENUS.md` lists menus and shortcuts.
 - Dev machine: Kubuntu, KDE Plasma on Wayland, i7-8750H with turbo OFF (`intel_pstate/no_turbo=1`), so timings are pessimistic.
 - Toolchain (fresh install, 2026-12-13): not on PATH; `export RUSTUP_HOME=/home/pablo/tools/rustup CARGO_HOME=/home/pablo/tools/cargo PATH=/home/pablo/tools/cargo/bin:/home/pablo/tools/cc/bin:$PATH` (gcc/ld/make from conda-forge in `/home/pablo/tools/cc`). No mingw yet, so the Windows `cargo check` fails in `build.rs` (no `windres`).
