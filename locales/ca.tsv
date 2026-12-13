@@ -425,3 +425,4 @@ Resized to {w} × {h} px	S'ha canviat la mida a {w} × {h} px
 The image changed while {task} ran; run it again	La imatge ha canviat mentre s'executava {task}; torneu-ho a executar
 lightview hit an internal error	lightview ha trobat un error intern
 Show Log	Mostra el registre
+This computer has an NVIDIA card, but NVIDIA's own driver isn't in use. Install it with your system's driver tool and restart the computer; the GPU support can then be downloaded here.	Aquest ordinador té una targeta NVIDIA, però no s'està fent servir el controlador propi d'NVIDIA. Instal·leu-lo amb l'eina de controladors del sistema i reinicieu l'ordinador; després podreu baixar aquí el suport de GPU.

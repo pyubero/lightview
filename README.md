@@ -129,6 +129,8 @@ Runtime…, and at least one model for the task. Models live in `~/.local/share/
 GPU support is optional, and Local AI → AI Models… offers two downloads:
 
 - **NVIDIA** (CUDA, about 1.5 GB): the fastest choice, around 10× faster than the CPU on a GTX 1050.
+  It needs NVIDIA's own driver, not the open-source nouveau that a fresh Linux install often uses:
+  without it the dialog says so instead of offering the download.
 - **AMD, Intel and others** (WebGPU, about 6 MB on Linux and 13 MB on Windows; experimental): any
   graphics card with Vulkan (Linux) or Direct3D 12 (Windows). On a GTX 1050 it denoised 2.5× faster
   than the CPU, but a weak built-in chip such as Intel UHD 630 was slower than the CPU, so try it

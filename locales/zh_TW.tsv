@@ -425,3 +425,4 @@ Resized to {w} × {h} px	已調整為 {w} × {h} px
 The image changed while {task} ran; run it again	執行 {task} 時影像已變更，請重新執行
 lightview hit an internal error	lightview 發生內部錯誤
 Show Log	顯示記錄檔
+This computer has an NVIDIA card, but NVIDIA's own driver isn't in use. Install it with your system's driver tool and restart the computer; the GPU support can then be downloaded here.	這台電腦有 NVIDIA 顯示卡，但未使用 NVIDIA 自家的驅動程式。請用系統的驅動程式工具安裝並重新啟動電腦；之後即可在此下載 GPU 支援。

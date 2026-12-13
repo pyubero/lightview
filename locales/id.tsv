@@ -425,3 +425,4 @@ Resized to {w} × {h} px	Diubah ukurannya ke {w} × {h} px
 The image changed while {task} ran; run it again	Gambar berubah saat {task} berjalan; jalankan lagi
 lightview hit an internal error	lightview mengalami galat internal
 Show Log	Tampilkan Log
+This computer has an NVIDIA card, but NVIDIA's own driver isn't in use. Install it with your system's driver tool and restart the computer; the GPU support can then be downloaded here.	Komputer ini memiliki kartu NVIDIA, tetapi driver milik NVIDIA sendiri tidak digunakan. Pasang driver itu dengan alat driver sistem Anda lalu mulai ulang komputer; setelah itu dukungan GPU dapat diunduh di sini.

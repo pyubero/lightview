@@ -672,3 +672,23 @@ fn select_object_photo() {
     img.save(&out).unwrap();
     eprintln!("wrote {}", out.display());
 }
+
+#[test]
+fn nvidia_card_from_pci_devices() {
+    let root = std::env::temp_dir().join(format!("lightview-pci-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let device = |name: &str, vendor: &str, class: &str| {
+        let d = root.join(name);
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("vendor"), format!("{vendor}\n")).unwrap();
+        std::fs::write(d.join("class"), format!("{class}\n")).unwrap();
+    };
+    // An Intel graphics chip and NVIDIA's HD audio part: no NVIDIA card yet.
+    device("0000:00:02.0", "0x8086", "0x030000");
+    device("0000:01:00.1", "0x10de", "0x040300");
+    assert!(!nvidia_in(&root));
+    device("0000:01:00.0", "0x10de", "0x030200");
+    assert!(nvidia_in(&root));
+    assert!(!nvidia_in(&root.join("missing")));
+    std::fs::remove_dir_all(&root).unwrap();
+}

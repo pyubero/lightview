@@ -425,3 +425,4 @@ Resized to {w} × {h} px	{w} × {h} px olarak yeniden boyutlandırıldı
 The image changed while {task} ran; run it again	{task} çalışırken görüntü değişti; yeniden çalıştırın
 lightview hit an internal error	lightview dahili bir hatayla karşılaştı
 Show Log	Günlüğü Göster
+This computer has an NVIDIA card, but NVIDIA's own driver isn't in use. Install it with your system's driver tool and restart the computer; the GPU support can then be downloaded here.	Bu bilgisayarda bir NVIDIA kartı var, ancak NVIDIA'nın kendi sürücüsü kullanılmıyor. Sisteminizin sürücü aracıyla yükleyip bilgisayarı yeniden başlatın; ardından GPU desteği buradan indirilebilir.

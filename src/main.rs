@@ -63,7 +63,7 @@ fn main() -> eframe::Result {
         settings.language, settings.theme, settings.color_managed, settings.gpu_scaling, settings.interpolation, settings.sort, settings.window_size, settings.ai.use_gpu
     );
     // Off the main thread: loading the libraries would delay the window.
-    std::thread::spawn(|| log::info!("libjpeg-turbo {}, AI runtime {}, CUDA {}, WebGPU {}", turbo::available(), ai::runtime_installed(), ai::gpu_installed(), ai::webgpu_installed()));
+    std::thread::spawn(|| log::info!("libjpeg-turbo {}, AI runtime {}, CUDA {}, WebGPU {}, NVIDIA card {}, NVIDIA driver {}", turbo::available(), ai::runtime_installed(), ai::gpu_installed(), ai::webgpu_installed(), ai::nvidia_card(), ai::nvidia_driver()));
 
     // Decoding starts before the window exists so it overlaps OpenGL/eframe setup.
     let (tx, rx) = mpsc::channel();

@@ -425,3 +425,4 @@ Resized to {w} × {h} px	Redimensionnée à {w} × {h} px
 The image changed while {task} ran; run it again	L’image a changé pendant l’exécution de {task} ; relancez-le
 lightview hit an internal error	lightview a rencontré une erreur interne
 Show Log	Afficher le journal
+This computer has an NVIDIA card, but NVIDIA's own driver isn't in use. Install it with your system's driver tool and restart the computer; the GPU support can then be downloaded here.	Cet ordinateur a une carte NVIDIA, mais le pilote propre à NVIDIA n'est pas utilisé. Installez-le avec l'outil de pilotes de votre système et redémarrez l'ordinateur ; la prise en charge du GPU pourra ensuite être téléchargée ici.

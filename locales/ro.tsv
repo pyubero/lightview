@@ -425,3 +425,4 @@ Resized to {w} × {h} px	Redimensionat la {w} × {h} px
 The image changed while {task} ran; run it again	Imaginea s-a schimbat în timp ce rula {task}; rulați din nou
 lightview hit an internal error	lightview a întâmpinat o eroare internă
 Show Log	Afișează jurnalul
+This computer has an NVIDIA card, but NVIDIA's own driver isn't in use. Install it with your system's driver tool and restart the computer; the GPU support can then be downloaded here.	Acest computer are o placă NVIDIA, dar driverul propriu NVIDIA nu este folosit. Instalați-l cu instrumentul de drivere al sistemului și reporniți computerul; apoi suportul GPU poate fi descărcat de aici.

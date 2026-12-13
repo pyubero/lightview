@@ -425,3 +425,4 @@ Resized to {w} × {h} px	Átméretezve: {w} × {h} px
 The image changed while {task} ran; run it again	A kép megváltozott, miközben a(z) {task} futott; futtassa újra
 lightview hit an internal error	a lightview belső hibába ütközött
 Show Log	Napló megjelenítése
+This computer has an NVIDIA card, but NVIDIA's own driver isn't in use. Install it with your system's driver tool and restart the computer; the GPU support can then be downloaded here.	Ebben a számítógépben NVIDIA-kártya van, de nem az NVIDIA saját illesztőprogramja fut. Telepítse a rendszer illesztőprogram-kezelőjével, és indítsa újra a számítógépet; ezután a GPU-támogatás innen letölthető.

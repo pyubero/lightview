@@ -425,3 +425,4 @@ Resized to {w} × {h} px	Αλλαγή μεγέθους σε {w} × {h} px
 The image changed while {task} ran; run it again	Η εικόνα άλλαξε όσο εκτελούνταν: {task}· εκτελέστε το ξανά
 lightview hit an internal error	Το lightview αντιμετώπισε εσωτερικό σφάλμα
 Show Log	Εμφάνιση αρχείου καταγραφής
+This computer has an NVIDIA card, but NVIDIA's own driver isn't in use. Install it with your system's driver tool and restart the computer; the GPU support can then be downloaded here.	Αυτός ο υπολογιστής έχει κάρτα NVIDIA, αλλά δεν χρησιμοποιείται το πρόγραμμα οδήγησης της ίδιας της NVIDIA. Εγκαταστήστε το με το εργαλείο προγραμμάτων οδήγησης του συστήματός σας και επανεκκινήστε τον υπολογιστή· στη συνέχεια η υποστήριξη GPU μπορεί να ληφθεί από εδώ.

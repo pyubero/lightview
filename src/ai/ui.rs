@@ -42,6 +42,11 @@ fn gpu_ui(ui: &mut egui::Ui, use_gpu: &mut bool, busy: &HashSet<String>, runtime
                 out.download_gpu = button(ui, busy.contains("gpu"));
             });
         }
+    } else if nvidia_card() {
+        // Usually a fresh install on nouveau: CUDA needs NVIDIA's own driver.
+        ui.add_space(4.0);
+        ui.strong(tr("GPU (NVIDIA)"));
+        ui.weak(tr("This computer has an NVIDIA card, but NVIDIA's own driver isn't in use. Install it with your system's driver tool and restart the computer; the GPU support can then be downloaded here."));
     }
     // The plugin runs on the AI runtime, so it needs that first.
     if runtime {

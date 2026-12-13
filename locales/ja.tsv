@@ -425,3 +425,4 @@ Resized to {w} × {h} px	{w} × {h} px にサイズ変更しました
 The image changed while {task} ran; run it again	{task} の実行中に画像が変更されました。もう一度実行してください
 lightview hit an internal error	lightview で内部エラーが発生しました
 Show Log	ログを表示
+This computer has an NVIDIA card, but NVIDIA's own driver isn't in use. Install it with your system's driver tool and restart the computer; the GPU support can then be downloaded here.	このコンピューターには NVIDIA のグラフィックカードがありますが、NVIDIA 純正のドライバーが使われていません。システムのドライバー管理ツールでインストールしてコンピューターを再起動すると、ここから GPU サポートをダウンロードできます。

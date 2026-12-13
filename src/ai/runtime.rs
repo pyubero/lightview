@@ -142,6 +142,18 @@ pub fn nvidia_driver() -> bool {
     }
 }
 
+/// Whether the computer has an NVIDIA graphics card, driver or not (Linux only: on Windows the
+/// driver comes with Windows Update, so `nvidia_driver` is enough).
+pub fn nvidia_card() -> bool {
+    !cfg!(windows) && nvidia_in(Path::new("/sys/bus/pci/devices"))
+}
+
+/// Whether any PCI device in `dir` (laid out like `/sys/bus/pci/devices`) is an NVIDIA display controller.
+pub(super) fn nvidia_in(dir: &Path) -> bool {
+    let read = |d: &Path, f: &str| std::fs::read_to_string(d.join(f)).unwrap_or_default();
+    std::fs::read_dir(dir).into_iter().flatten().flatten().any(|e| read(&e.path(), "vendor").trim() == "0x10de" && read(&e.path(), "class").starts_with("0x03"))
+}
+
 /// Downloads and installs the GPU support (blocking; ~1.5 GB). Everything is fetched, checked
 /// and unpacked into a temporary folder first, which only replaces the old one at the end.
 pub fn download_gpu() -> Result<(), String> {

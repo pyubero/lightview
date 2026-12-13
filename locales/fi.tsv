@@ -425,3 +425,4 @@ Resized to {w} × {h} px	Koko muutettu: {w} × {h} px
 The image changed while {task} ran; run it again	Kuva muuttui, kun {task} oli käynnissä; aja uudelleen
 lightview hit an internal error	lightview kohtasi sisäisen virheen
 Show Log	Näytä loki
+This computer has an NVIDIA card, but NVIDIA's own driver isn't in use. Install it with your system's driver tool and restart the computer; the GPU support can then be downloaded here.	Tässä tietokoneessa on NVIDIA-näytönohjain, mutta NVIDIAn omaa ajuria ei käytetä. Asenna se järjestelmän ajurityökalulla ja käynnistä tietokone uudelleen; sen jälkeen GPU-tuen voi ladata täältä.

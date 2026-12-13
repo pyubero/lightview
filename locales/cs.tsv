@@ -425,3 +425,4 @@ Resized to {w} × {h} px	Velikost změněna na {w} × {h} px
 The image changed while {task} ran; run it again	Obrázek se změnil, zatímco běželo {task}; spusťte to znovu
 lightview hit an internal error	lightview narazil na vnitřní chybu
 Show Log	Zobrazit protokol
+This computer has an NVIDIA card, but NVIDIA's own driver isn't in use. Install it with your system's driver tool and restart the computer; the GPU support can then be downloaded here.	Tento počítač má kartu NVIDIA, ale nepoužívá se vlastní ovladač NVIDIA. Nainstalujte jej pomocí nástroje pro ovladače vašeho systému a restartujte počítač; podporu GPU pak lze stáhnout zde.
