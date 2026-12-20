@@ -12,8 +12,7 @@
 A fast, not-so-minimal image viewer for Linux and Windows, written in Rust.
 It opens quickly, moves through a folder without waiting, and keeps your originals safe: edits are
 only ever written to a file when you choose to save. It sends nothing: no telemetry, no account,
-and it never goes online on its own. The only record it keeps is a local log for bug reports, which
-never leaves your computer.
+and it never goes online on its own.
 
 ![lightview showing a photo of snowy mountains](screenshots/screenshot-general.jpg)
 
@@ -101,6 +100,7 @@ cargo build --release
 
 - **libjpeg-turbo** (`libturbojpeg.so.0`) makes JPEGs noticeably faster. It's loaded at run time, so
   no development package is needed, and lightview uses its pure-Rust decoder if it's missing.
+- **libheif** (`libheif.so.1`, with its plugins) opens HEIC and AVIF files.
 
 On Linux, the AI downloads use the system's `curl`, `tar` and `unzip`.
 
@@ -132,10 +132,9 @@ GPU support is optional, and Local AI → AI Models… offers two downloads:
   It needs NVIDIA's own driver, not the open-source nouveau that a fresh Linux install often uses:
   without it the dialog says so instead of offering the download.
 - **AMD, Intel and others** (WebGPU, about 6 MB on Linux and 13 MB on Windows; experimental): any
-  graphics card with Vulkan (Linux) or Direct3D 12 (Windows). On a GTX 1050 it denoised 2.5× faster
-  than the CPU, but a weak built-in chip such as Intel UHD 630 was slower than the CPU, so try it
-  and switch "Use the GPU" off if it doesn't help. On Linux it needs the system's Vulkan loader
-  (`libvulkan1`). With both installed, NVIDIA's is used.
+  graphics card with Vulkan (Linux, `libvulkan1`) or Direct3D 12 (Windows). A weak built-in chip can
+  be slower than the CPU, so switch "Use the GPU" off if it doesn't help. With both installed,
+  NVIDIA's is used.
 
 If the GPU can't be used, lightview falls back to the CPU and shows why.
 
@@ -158,14 +157,9 @@ accept its licence.
 ### Recognize Text and QR codes
 
 Local AI → Recognize Text reads the selection, or the whole image if nothing is selected, and shows the
-text in a window where you can copy all of it or just a part. A few things help it:
-
-- **Level text.** It looks for horizontal lines, so straighten tilted text first (Image →
-  Straighten…). Vertical text isn't read.
-- **Select small text.** To stay fast, a large image is scanned for text at up to 1920 pixels on its
-  long side. Small print in a big photo can be missed that way; select the area and it's read at
-  full size.
-- **Printed text.** Handwriting isn't supported.
+text in a window where you can copy all of it or just a part. It reads printed, horizontal text
+(straighten tilted text first; vertical text and handwriting aren't read). A big image is scanned at
+up to 1920 pixels, so select small print to have it read at full size.
 
 Tools → Read QR Code needs no download. It shows what each QR code in the selection or image says;
 links are only shown, never opened.
@@ -216,10 +210,7 @@ lightview --bench photo.jpg     # the same, quitting after the first full image
 | Document | Contents |
 |---|---|
 | [`FEATURES.md`](docs/FEATURES.md) | Every feature, and the supported formats |
-| [`PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md) | Goals, scope, performance targets and early milestones (planning history, closed) |
-| [`ROADMAP-v2.md`](docs/ROADMAP-v2.md) | Editing, markup, the AI tools and the Windows port (planning history, closed) |
-| [`ROADMAP-v3.md`](docs/ROADMAP-v3.md) | Closing the gaps with other viewers: formats, colour, basics, reach (planning history, closed) |
-| [`ROADMAP-v4.md`](docs/ROADMAP-v4.md) | More local AI, Group Duplicates in Folder, and the code rework (planning history, closed) |
+| [`HISTORY.md`](docs/HISTORY.md) | How lightview got to 1.0: aims, milestones, what was dropped and why |
 | [`MENUS.md`](docs/MENUS.md) | Every menu item and shortcut |
 | [`TRANSLATING.md`](docs/TRANSLATING.md) | How to correct a translation or add a language |
 

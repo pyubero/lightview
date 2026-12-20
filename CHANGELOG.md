@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 (2026-12-20)
 
 - A log for bug reports, `lightview.log` next to the settings (the most recent 0.5–1 MB): images opened (by format and size, never by name), commands, timings, slow or frozen frames, errors and crashes. It stays on your computer and is never sent anywhere; File → Show Log opens its folder.
+- Settings → Change Keyboard Shortcuts… now records combinations such as Ctrl+Shift+R, instead of stopping at the first modifier key.
+- Local AI → AI Models… now says when an NVIDIA card is running the open-source nouveau driver, which the GPU download can't use, instead of hiding the download with no explanation.
 
 ## 1.0.0 (2026-11-09)
 
