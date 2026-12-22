@@ -674,6 +674,7 @@ fn select_object_photo() {
 }
 
 #[test]
+#[cfg(not(windows))] // PCI device names contain `:`, which Windows forbids in file names.
 fn nvidia_card_from_pci_devices() {
     let root = std::env::temp_dir().join(format!("lightview-pci-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
